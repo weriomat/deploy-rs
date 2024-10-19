@@ -89,6 +89,9 @@ pub struct Opts {
     /// Filter profiles by group (merged from profile/node/deploy)
     #[arg(long, num_args = 1..)]
     groups: Option<Vec<String>>,
+    /// Override the SSH compression when using `nix copy`
+    #[clap(long)]
+    compress: Option<bool>,
     /// Override if the connecting to the target node should be considered fast
     #[arg(long)]
     fast_connection: Option<bool>,
@@ -1120,6 +1123,7 @@ pub async fn run(args: Option<&ArgMatches>) -> Result<(), RunError> {
         ssh_opts: opts.ssh_opts,
         groups: opts.groups,
         fast_connection: opts.fast_connection,
+        compress: opts.compress,
         auto_rollback: opts.auto_rollback,
         hostname: opts.hostname,
         magic_rollback: opts.magic_rollback,
