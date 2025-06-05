@@ -35,6 +35,8 @@
             "nix/.*.nix$"
           ];
 
+	  runtimeInputs = [ final.pkgs.sops ];
+
           cargoLock.lockFile = ./Cargo.lock;
 
           meta = {
