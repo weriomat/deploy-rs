@@ -20,33 +20,9 @@
     overlays.default = final: prev:
     {
       deploy-rs = {
+	deploy-rs = self.packages.${final.system}.default;
 
-        deploy-rs = final.rustPlatform.buildRustPackage {
-          pname = "deploy-rs";
-          version = "0.1.0";
-
-          src = final.lib.sourceByRegex ./. [
-            "Cargo.lock"
-            "Cargo.toml"
-            "src"
-            "src/bin"
-            ".*.rs$"
-            "nix"
-            "nix/.*.nix$"
-          ];
-
-	  runtimeInputs = [ final.pkgs.sops ];
-
-          cargoLock.lockFile = ./Cargo.lock;
-
-          meta = {
-            description = "A Simple multi-profile Nix-flake deploy tool"; 
-            mainProgram = "deploy";
-          };
-        };
-
-        lib = rec {
-
+	lib = rec {
           setActivate = builtins.trace
             "deploy-rs#lib.setActivate is deprecated, use activate.noop, activate.nixos or activate.custom instead"
             activate.custom;
@@ -181,14 +157,18 @@
         };
       in
       {
-        packages.default = self.packages.${system}.deploy-rs;
-        packages.deploy-rs = pkgs.deploy-rs.deploy-rs;
-
-        apps.default = self.apps.${system}.deploy-rs;
-        apps.deploy-rs = {
-          type = "app";
-          program = "${self.packages.${system}.default}/bin/deploy";
+	packages = {
+          default = self.packages.${system}.deploy-rs;
+          deploy-rs = pkgs.callPackage ./package.nix { };
         };
+
+	apps = {
+          default = self.apps.${system}.deploy-rs;
+          deploy-rs = {
+            type = "app";
+            program = "${self.packages.${system}.default}/bin/deploy";
+          };
+	};
 
         devShells.default = pkgs.mkShell {
           inputsFrom = [ self.packages.${system}.deploy-rs ];
