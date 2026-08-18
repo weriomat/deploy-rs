@@ -1,33 +1,28 @@
 {
   description = "Deploy simple 'darwinSystem' to a darwin machine";
 
-  inputs.deploy-rs.url = "github:serokell/deploy-rs";
-  inputs.darwin.url = "github:LnL7/nix-darwin";
+  inputs = {
+    deploy-rs.url = "github:serokell/deploy-rs";
+    darwin.url = "github:nix-darwin/nix-darwin/master";
+  };
 
   outputs =
     {
       self,
-      nixpkgs,
       deploy-rs,
       darwin,
+      ...
     }:
     {
       darwinConfigurations.example = darwin.lib.darwinSystem {
-        system = "x86_64-darwin";
+        system = "aarch64-darwin";
         modules = [
           (
-            {
-              lib,
-              config,
-              pkgs,
-              ...
-            }:
+            { ... }:
             {
               services.nix-daemon.enable = true;
               nix = {
-                settings = {
-                  trusted-users = [ "rvem" ];
-                };
+                settings.trusted-users = [ "rvem" ];
                 extraOptions = ''
                   experimental-features = flakes nix-command
                 '';
@@ -44,7 +39,7 @@
           hostname = "localhost";
           profiles.system = {
             user = "root";
-            path = deploy-rs.lib.x86_64-darwin.activate.darwin self.darwinConfigurations.example;
+            path = deploy-rs.lib.aarch64-darwin.activate.darwin self.darwinConfigurations.example;
           };
         };
       };
