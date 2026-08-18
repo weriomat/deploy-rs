@@ -7,27 +7,39 @@
 
   inputs.deploy-rs.url = "github:serokell/deploy-rs";
 
-  outputs = { self, nixpkgs, deploy-rs }: {
-    deploy = {
-      groups = [ "prod" ];
-      nodes.example = {
-        hostname = "localhost";
-        groups = [ "web" "edge" ];
-        profiles = {
-          hello = {
-            groups = "blue";
-            user = "balsoft";
-            path = deploy-rs.lib.x86_64-linux.setActivate nixpkgs.legacyPackages.x86_64-linux.hello "./bin/hello";
-          };
-          cowsay = {
-            groups = [ "green" "db" ];
-            user = "balsoft";
-            path = deploy-rs.lib.x86_64-linux.setActivate nixpkgs.legacyPackages.x86_64-linux.cowsay "./bin/cowsay";
+  outputs =
+    {
+      self,
+      nixpkgs,
+      deploy-rs,
+    }:
+    {
+      deploy = {
+        groups = [ "prod" ];
+        nodes.example = {
+          hostname = "localhost";
+          groups = [
+            "web"
+            "edge"
+          ];
+          profiles = {
+            hello = {
+              groups = "blue";
+              user = "balsoft";
+              path = deploy-rs.lib.x86_64-linux.setActivate nixpkgs.legacyPackages.x86_64-linux.hello "./bin/hello";
+            };
+            cowsay = {
+              groups = [
+                "green"
+                "db"
+              ];
+              user = "balsoft";
+              path = deploy-rs.lib.x86_64-linux.setActivate nixpkgs.legacyPackages.x86_64-linux.cowsay "./bin/cowsay";
+            };
           };
         };
       };
-    };
 
-    checks = builtins.mapAttrs (system: deployLib: deployLib.deployChecks self.deploy) deploy-rs.lib;
-  };
+      checks = builtins.mapAttrs (system: deployLib: deployLib.deployChecks self.deploy) deploy-rs.lib;
+    };
 }
